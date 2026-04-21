@@ -1,0 +1,29 @@
+{
+  "name": "camera-person-detector",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "dev:lan": "next dev --hostname 0.0.0.0 --port 3000",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "prepare:mediapipe": "node scripts/prepare-mediapipe-assets.mjs",
+    "postinstall": "npm run prepare:mediapipe"
+  },
+  "dependencies": {
+    "@ant-design/icons": "^6.1.1",
+    "@mediapipe/tasks-vision": "0.10.34",
+    "antd": "^6.3.6",
+    "mysql2": "^3.22.2",
+    "next": "16.2.4",
+    "react": "19.2.5",
+    "react-dom": "19.2.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5"
+  }
+}
