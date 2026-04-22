@@ -554,6 +554,70 @@ textarea.ant-input::placeholder {
   background: var(--red);
 }
 
+.liveness-toggle {
+  min-height: 24px;
+}
+
+.liveness-box {
+  position: absolute;
+  z-index: 7;
+  min-width: 42px;
+  min-height: 36px;
+  border: 2px solid #d6a23e;
+  border-radius: 6px;
+  box-shadow: 0 0 18px rgba(214, 162, 62, 0.34);
+  pointer-events: none;
+}
+
+.liveness-box em {
+  position: absolute;
+  left: -2px;
+  bottom: calc(100% + 5px);
+  max-width: 180px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #d6a23e;
+  color: #130f05;
+  padding: 3px 7px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.liveness-box.status-passed {
+  border-color: var(--green);
+  box-shadow: 0 0 18px rgba(94, 188, 119, 0.32);
+}
+
+.liveness-box.status-passed em {
+  background: var(--green);
+  color: #061207;
+}
+
+.liveness-box.status-error {
+  border-color: var(--red);
+  box-shadow: 0 0 18px rgba(216, 92, 106, 0.36);
+}
+
+.liveness-box.status-error em {
+  background: var(--red);
+  color: #fff;
+}
+
+.liveness-evidence-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.liveness-evidence-row .ant-tag {
+  margin-inline-end: 0;
+}
+
 .video-time {
   position: absolute;
   top: 12px;

@@ -24,6 +24,7 @@
 - 威胁等级配置：可为不同物体设置 `无 / 低 / 中 / 高 / 严重` 威胁等级。
 - 告警提醒：检测到配置为威胁项的物体时弹出告警提醒。
 - 告警截图：自动截取带时间、目标框、告警信息的画面并保存。
+- 活体检测开关：可选开启基于人脸关键点的动作式活体检测。
 - 截图管理：支持查看、预览、删除单张截图、删除全部截图。
 - 历史记录：记录目标进入时间、离开时间、停留时长和最高置信度。
 - 摄像头管理：可配置摄像头名称、位置、来源类型和启用状态。
@@ -38,6 +39,7 @@
 | 开发语言 | TypeScript |
 | 目标检测 | MediaPipe Tasks Vision |
 | 检测模型 | EfficientDet-Lite0 `efficientdet_lite0_uint8.tflite` |
+| 活体检测 | MediaPipe Face Landmarker `face_landmarker.task` |
 | 摄像头能力 | Browser MediaDevices API / `getUserMedia` |
 | 数据库 | MySQL 8+ |
 | 数据库驱动 | mysql2 |
@@ -269,6 +271,22 @@ http://你的电脑IP:3000
 ```text
 efficientdet_lite0_uint8.tflite
 ```
+
+如果在实时分析页面开启“活体”开关，系统会额外加载：
+
+```text
+face_landmarker.task
+```
+
+当前活体检测属于动作式检测：通过人脸关键点和表情系数识别眨眼、张嘴、转头等动作证据。它用于演示和轻量级场景，不等同于金融级红外/深度摄像头活体检测。
+
+### 活体检测注意事项
+
+- 活体检测使用的是 `MediaPipe Face Landmarker + face_landmarker.task`，属于在原有目标检测之外新增的独立检测链路，不是 EfficientDet-Lite0 模型自带能力。
+- 页面中的“活体”开关默认关闭，只有手动打开后才会额外加载人脸关键点模型并进行眨眼、张嘴、转头等动作判断。
+- 该方案只基于普通 RGB 摄像头画面，不需要红外摄像头、深度摄像头或额外硬件，但抗照片、屏幕翻拍、视频回放攻击的能力有限。
+- `public/models/face_landmarker.task` 和 `public/models/efficientdet_lite0_uint8.tflite` 不提交到仓库，安装依赖后会通过 `npm run prepare:mediapipe` 自动下载。
+- 局域网手机访问摄像头时，浏览器通常要求 HTTPS 安全上下文；如果摄像头无法打开，优先检查权限、HTTPS 和模型文件是否准备完成。
 
 检测 Hook 位于：
 

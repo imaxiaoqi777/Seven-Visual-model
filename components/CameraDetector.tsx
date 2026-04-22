@@ -12,6 +12,7 @@ import {
   App as AntdApp,
   Space,
   Statistic,
+  Switch,
   Tag,
   Typography
 } from "antd";
@@ -22,6 +23,7 @@ import {
   ReloadOutlined
 } from "@ant-design/icons";
 import { CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { LivenessBox, LivenessStatus, useLivenessDetector } from "@/hooks/useLivenessDetector";
 import { DetectedObject, useObjectDetector } from "@/hooks/useObjectDetector";
 
 type ThreatLevel = "none" | "low" | "medium" | "high" | "critical";
@@ -85,6 +87,16 @@ const THREAT_META: Record<ThreatLevel, { label: string; color: string }> = {
   medium: { label: "中", color: "gold" },
   high: { label: "高", color: "volcano" },
   critical: { label: "严重", color: "red" }
+};
+
+const LIVENESS_META: Record<LivenessStatus, { color: string; label: string }> = {
+  disabled: { color: "default", label: "未开启" },
+  idle: { color: "default", label: "等待开始" },
+  loading: { color: "processing", label: "加载中" },
+  "no-face": { color: "warning", label: "未见人脸" },
+  checking: { color: "blue", label: "检测中" },
+  passed: { color: "success", label: "已通过" },
+  error: { color: "error", label: "异常" }
 };
 
 async function readApiJson<T>(response: Response): Promise<T> {
@@ -152,6 +164,15 @@ function getBoxClass(level: ThreatLevel) {
   return `detection-box level-${level}`;
 }
 
+function getLivenessBoxStyle(box: LivenessBox): CSSProperties {
+  return {
+    left: `${box.x}%`,
+    top: `${box.y}%`,
+    width: `${box.width}%`,
+    height: `${box.height}%`
+  };
+}
+
 export default function CameraDetector() {
   const { notification } = AntdApp.useApp();
   const {
@@ -172,6 +193,13 @@ export default function CameraDetector() {
   const [cameras, setCameras] = useState<CameraConfig[]>([]);
   const [snapshots, setSnapshots] = useState<ThreatSnapshot[]>([]);
   const [systemError, setSystemError] = useState<string | null>(null);
+  const [livenessEnabled, setLivenessEnabled] = useState(false);
+  const liveness = useLivenessDetector({
+    enabled: livenessEnabled,
+    isRunning,
+    videoRef
+  });
+  const pageError = cameraError || systemError || (livenessEnabled ? liveness.error : null);
 
   const currentCamera = useMemo(
     () => cameras.find((camera) => camera.enabled) ?? cameras[0] ?? null,
@@ -427,9 +455,7 @@ export default function CameraDetector() {
 
   return (
     <Space className="page-stack home-monitor" direction="vertical" size={12}>
-      {(cameraError || systemError) && (
-        <Alert message={cameraError || systemError} showIcon type="error" />
-      )}
+      {pageError && <Alert message={pageError} showIcon type="error" />}
 
       <div className="monitor-layout">
         <Card
@@ -443,6 +469,15 @@ export default function CameraDetector() {
           }
           extra={
             <Space wrap>
+              <Space align="center" className="liveness-toggle" size={6}>
+                <Text type="secondary">活体</Text>
+                <Switch
+                  checked={livenessEnabled}
+                  disabled={isLoading}
+                  onChange={setLivenessEnabled}
+                  size="small"
+                />
+              </Space>
               <Button icon={<ReloadOutlined />} onClick={loadPageData} size="small">
                 刷新
               </Button>
@@ -491,6 +526,15 @@ export default function CameraDetector() {
                 );
               })}
             </div>
+
+            {livenessEnabled && liveness.faceBox ? (
+              <span
+                className={`liveness-box status-${liveness.status}`}
+                style={getLivenessBoxStyle(liveness.faceBox)}
+              >
+                <em>{liveness.message}</em>
+              </span>
+            ) : null}
 
             <time className="video-time">{formatTime(new Date())}</time>
           </div>
@@ -544,8 +588,20 @@ export default function CameraDetector() {
               <Descriptions.Item label="模型">EfficientDet-Lite0</Descriptions.Item>
               <Descriptions.Item label="推理方式">本地浏览器</Descriptions.Item>
               <Descriptions.Item label="检测间隔">约 700ms</Descriptions.Item>
+              <Descriptions.Item label="活体检测">
+                <Tag color={LIVENESS_META[liveness.status].color}>
+                  {livenessEnabled ? liveness.message : LIVENESS_META.disabled.label}
+                </Tag>
+              </Descriptions.Item>
               <Descriptions.Item label="位置">{currentCamera?.location || "未配置"}</Descriptions.Item>
             </Descriptions>
+            {livenessEnabled ? (
+              <div className="liveness-evidence-row">
+                <Tag color={liveness.evidence.blink ? "success" : "default"}>眨眼</Tag>
+                <Tag color={liveness.evidence.mouthOpen ? "success" : "default"}>张嘴</Tag>
+                <Tag color={liveness.evidence.headTurn ? "success" : "default"}>转头</Tag>
+              </div>
+            ) : null}
           </Card>
 
           <Card
