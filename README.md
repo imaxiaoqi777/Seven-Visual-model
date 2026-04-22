@@ -6,6 +6,10 @@
 
 
 ## 项目截图
+2026-4-22更新活体检测截图
+<img width="1888" height="906" alt="image" src="https://github.com/user-attachments/assets/c2046ee0-ff9c-4204-a601-96e1ea7cb2b5" />
+
+2026-4-21初始化项目截图
 <img width="1920" height="1080" alt="44d1561379593be78cf68502d59fa9fe" src="https://github.com/user-attachments/assets/aa6e3fb5-4457-41cc-a6ec-f99693663b1e" />
 <img width="1920" height="1080" alt="6fae14f2d640c9f7cd590f31f8a65ae5" src="https://github.com/user-attachments/assets/3e7c830c-7cca-4ff0-8ee3-87cdfb671540" />
 
